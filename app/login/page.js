@@ -2,22 +2,32 @@
 import React from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 
 
 const page = () => {
-    const { data: session } = useSession()
-    if (session) {
-        const router = useRouter()
-        router.push('/dashboard')
-        return <>
-            Signed in as {session.user.email} <br />
-            <button onClick={() => signOut()}>Sign out</button>
-        </>
+  const { data: session, status } = useSession()
+  const router = useRouter()
+
+  useEffect(() => {
+    document.title = "Login - Get Me A Chai"
+    if (status === "authenticated") {
+      router.push('/dashboard')
     }
+  }, [status, router])
+
+  if (status === "loading") {
+    return <div className="flex justify-center items-center min-h-screen">Loading...</div>
+  }
+
+  if (status === "authenticated") {
+    return <div className="flex justify-center items-center min-h-screen">Redirecting...</div>
+  }
+    
     return (
         <div className=' text-white  py-14 container mx-auto'>
-            <h1 className=' text-center font-bold text-3xl'>Login to Get your fans to support you</h1>
+            <h1 className=' text-center font-bold text-3xl'>Login to Get Started</h1>
             <div className="social-login-buttons">
                 <div className="flex flex-col gap-2 min-h-screen  items-center p-10">
 
@@ -157,3 +167,4 @@ const page = () => {
 }
 
 export default page
+

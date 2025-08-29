@@ -2,10 +2,11 @@
 import React, { useEffect, useState } from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { useRouter } from 'next/navigation'
-// import { fetchuser, updateProfile } from '@/actions/useractions'
+// import {updateProfile } from '@/actions/useractions'
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Bounce } from 'react-toastify';
+import { fetchuser, updateProfile } from '@/actions/useractions'
 
 const Dashboard = () => {
     const { data: session, update } = useSession()
@@ -21,7 +22,7 @@ const Dashboard = () => {
         else {
             getData()
         }
-    }, [])
+    }, [router, session])
 
     const getData = async () => {
         let u = await fetchuser(session.user.name)
@@ -66,8 +67,7 @@ const Dashboard = () => {
                 pauseOnHover
                 theme="light"
             />
-            {/* Same as */}
-            <ToastContainer />
+           
             <div className='container mx-auto py-5 px-6 '>
                 <h1 className='text-center my-5 text-3xl font-bold'>Welcome to your Dashboard</h1>
 

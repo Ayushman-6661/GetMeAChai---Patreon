@@ -1,40 +1,22 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SessionWrapper from "@/components/SessionWrapper";
-
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import Providers from "@/components/Providers";
 
 export const metadata = {
   title: "Get Me A Chai - Patreon Clone",
-  description: "This website is a crowdfunding platform similar to Patreon, where users can support creators by subscribing to their content.",
+  description: "Crowdfunding platform like Patreon",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-
-        className="bg-[#000000] bg-[radial-gradient(#ffffff33_1px,#00091d_1px)] bg-[size:20px_20px] text-white"
-      >
-      <SessionWrapper>
-        <Navbar />
-        <div className="min-h-screen bg-[#000000] bg-[radial-gradient(#ffffff33_1px,#00091d_1px)] bg-[size:20px_20px] text-white">
-          {children}
-
-        </div>
-        <Footer />
-      </SessionWrapper>
+      <body className="bg-[#000000] bg-[radial-gradient(#ffffff33_1px,#00091d_1px)] bg-[size:20px_20px] text-white">
+        <Providers>
+          <Navbar />
+          <div className="min-h-screen">{children}</div>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

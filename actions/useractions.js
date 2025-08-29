@@ -4,16 +4,23 @@
 import Razorpay from "razorpay"
 import connectDb from "@/db/connectDb"
 import Payment from "@/models/Payment"
+import User from "@/models/User"
+import Email from "next-auth/providers/email"
+
+
+
 
 export const initiate = async (amount, to_username, paymentform) => {
     try {
         await connectDb()
-
+        // fetch the secrret of the user to whom the payment was made
+        let user = await User.findOne({ username: to_username });
+        const secret = user.razorpaysecret;
         // --- Server-side Razorpay instance initialization ---
         // Use the dedicated SERVER-SIDE environment variables
         var instance = new Razorpay({
-            key_id: process.env.RAZORPAY_KEY_ID,        // <-- CORRECTED: Access the non-public key ID
-            key_secret: process.env.RAZORPAY_KEY_SECRET // Access the non-public key secret
+            key_id: user.razorpayid,        // <-- CORRECTED: Access the non-public key ID
+            key_secret: secret // Access the non-public key secret
         })
         // --- END Server-side initialization ---
 
@@ -29,7 +36,7 @@ export const initiate = async (amount, to_username, paymentform) => {
         //     }
         // })
         // --- END REMOVAL ---
-        
+
         let options = {
             amount: Number.parseInt(amount), // Ensure amount is an integer (in paise)
             currency: "INR",
@@ -50,7 +57,7 @@ export const initiate = async (amount, to_username, paymentform) => {
             name: paymentform.name,
             to_user: to_username,
             message: paymentform.message,
-            amount: amount,
+            amount: amount / 100,
         })
         console.log("Server: Payment record saved to DB.");
 
@@ -62,3 +69,37 @@ export const initiate = async (amount, to_username, paymentform) => {
         throw new Error(`Failed to create Razorpay order: ${error.message || 'Unknown server error'}`);
     }
 }
+
+export const fetchuser = async (username) => {
+    await connectDb()
+    let u = await User.findOne({ username }).lean()
+    if (!u) return null
+    return JSON.parse(JSON.stringify(u))   // ✅ serialize to plain object
+}
+
+export const fetchPayments = async (username) => {
+    await connectDb()
+    let p = await Payment.find({ to_user: username, done: true }).sort({ amount: -1 }).limit(10).lean()
+    return JSON.parse(JSON.stringify(p))   // ✅ serialize array
+}
+
+export const updateProfile = async (data, oldusername) => {
+    await connectDb()
+    let ndata = Object.fromEntries(data)
+    // if the username is being changed, check if the new username already exists
+    if (oldusername !== ndata.username) {
+        let u = await User.findOne({ username: ndata.username })
+        if (u) {
+            return { error: "Username already exists" }
+        }
+        await User.updateOne({ email: ndata.email }, ndata)
+
+        await Payment.updateMany({ to_user: oldusername }, { to_user: ndata.username })
+    }
+
+    else {
+        await User.updateOne({ email: ndata.email }, ndata)
+    }
+}
+
+// useractions.js
